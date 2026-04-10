@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>KitchenKart - Menu</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f8f9fa; }
+        .container { max-width: 1000px; margin: auto; }
+        h1 { color: #e65c00; text-align: center; margin-bottom: 30px;}
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .menu-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .menu-card h3 { color: #333; margin-top: 0; }
+        .price { color: #e65c00; font-size: 1.2em; font-weight: bold; margin: 10px 0; }
+        .description { color: #666; font-size: 0.9em; height: 40px; }
+        .add-to-cart-form { display: flex; gap: 10px; margin-top: 15px; }
+        .qty-input { width: 60px; padding: 5px; text-align: center; }
+        .btn { background-color: #e65c00; color: white; border: none; padding: 8px 15px; cursor: pointer; border-radius: 4px; flex-grow: 1; font-weight: bold;}
+        .btn:hover { background-color: #cc5200; }
+        .nav-links { text-align: center; margin-bottom: 20px; }
+        .nav-links a { color: #e65c00; text-decoration: none; font-weight: bold; margin: 0 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-links">
+        <a th:href="@{/staff/dashboard}">👨‍🍳 Go to Staff Dashboard</a> | 
+        <a th:href="@{/cart/1}">🛒 View My Cart</a>
+    </div>
+
+    <h1>🍕 KitchenKart Menu</h1>
+
+    <div class="menu-grid">
+        <div class="menu-card" th:each="item : ${menuItems}">
+            <h3 th:text="${item.name}">Dish Name</h3>
+            <div class="description" th:text="${item.description}">Description goes here</div>
+            <div class="price" th:text="'₹' + ${item.price}">₹0.00</div>
+            
+            <form th:action="@{/cart/{customerId}/add(customerId=${customerId})}" method="post" class="add-to-cart-form">
+                
+                <input type="hidden" name="menuItemId" th:value="${item.itemId}" />
+                <input type="hidden" name="menuItemName" th:value="${item.name}" />
+                <input type="hidden" name="unitPrice" th:value="${item.price}" />
+                <input type="hidden" name="restaurantId" th:value="${item.restaurant.restaurantId}" />
+                
+                <input type="number" name="quantity" value="1" min="1" class="qty-input" required>
+                <button type="submit" class="btn">Add to Cart</button>
+            </form>
+        </div>
+        
+        <div th:if="${#lists.isEmpty(menuItems)}" style="grid-column: 1 / -1; text-align: center; padding: 50px;">
+            <h3>The menu is currently empty!</h3>
+            <p>Go to the Staff Dashboard to add some dishes.</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

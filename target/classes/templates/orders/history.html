@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>KitchenKart - Order History</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f9f9f9; }
+        h1 { color: #e65c00; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid #ddd; text-align: left; }
+        th { background-color: #e65c00; color: white; }
+        tr:hover { background-color: #fff3e0; }
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.8em; font-weight: bold; }
+        .badge-CREATED        { background: #e3f2fd; color: #1565c0; }
+        .badge-PAID           { background: #e8f5e9; color: #2e7d32; }
+        .badge-PREPARING      { background: #fff8e1; color: #f57f17; }
+        .badge-OUT_FOR_DELIVERY { background: #f3e5f5; color: #6a1b9a; }
+        .badge-DELIVERED      { background: #e8f5e9; color: #1b5e20; }
+        .badge-CANCELLED      { background: #ffebee; color: #b71c1c; }
+        .badge-REFUNDED       { background: #fce4ec; color: #880e4f; }
+        .btn-link { color: #e65c00; text-decoration: none; font-weight: bold; }
+        .empty { text-align: center; padding: 60px; color: #888; }
+    </style>
+</head>
+<body>
+
+<h1>📋 Order History</h1>
+<p th:if="${filterStatus}">Showing orders with status:
+    <strong th:text="${filterStatus}"></strong>
+</p>
+
+<div th:if="${orders == null or orders.isEmpty()}" class="empty">
+    <h2>No orders found.</h2>
+</div>
+
+<table th:if="${orders != null and !orders.isEmpty()}">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Date & Time</th>
+            <th>Items</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="order : ${orders}">
+            <td th:text="'#' + ${order.orderId}">#1</td>
+            <td th:text="${#temporals.format(order.orderTime, 'dd MMM yyyy, hh:mm a')}">Date</td>
+            <td th:text="${order.orderItems.size()} + ' item(s)'">0 items</td>
+            <td th:text="'₹' + ${order.totalAmount}">₹0.00</td>
+            <td>
+                <span class="badge"
+                      th:classappend="'badge-' + ${order.status}"
+                      th:text="${order.status}">STATUS</span>
+            </td>
+            <td>
+                <a th:href="@{/orders/detail/{id}(id=${order.orderId})}"
+                   class="btn-link">View →</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

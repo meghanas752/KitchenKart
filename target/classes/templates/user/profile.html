@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>KitchenKart - My Profile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f8f9fa; }
+        .navbar {
+            background: #e65c00; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .navbar h2 { color: white; }
+        .navbar a { color: white; text-decoration: none; margin-left: 20px; font-weight: bold; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 8px; padding: 25px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 25px; }
+        h2 { color: #e65c00; margin-bottom: 15px; }
+        .info-row { display: flex; gap: 10px; margin-bottom: 8px; }
+        .info-label { font-weight: bold; width: 100px; color: #555; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; padding: 10px;
+                         border-radius: 4px; margin-bottom: 15px; }
+        .alert-error { background: #ffebee; color: #c62828; padding: 10px;
+                       border-radius: 4px; margin-bottom: 15px; }
+        .address-card { border: 1px solid #eee; border-radius: 6px;
+                        padding: 15px; margin-bottom: 10px; background: #fafafa; }
+        .address-label { font-weight: bold; color: #e65c00; margin-bottom: 5px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-weight: bold;
+                            margin-bottom: 4px; color: #555; }
+        .form-group input { width: 100%; padding: 8px; border: 1px solid #ccc;
+                            border-radius: 4px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px;
+               cursor: pointer; font-weight: bold; color: white; background: #e65c00; }
+        .btn:hover { background: #cc5200; }
+        .btn-danger { background: #e53935; font-size: 0.8em; padding: 5px 10px; }
+        .btn-danger:hover { background: #c62828; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h2>👤 My Profile</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/menu">Menu</a>
+        <a href="/orders/1">My Orders</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+
+    <!-- User Info -->
+    <div class="card">
+        <h2>👤 Account Details</h2>
+        <div class="info-row">
+            <span class="info-label">Name:</span>
+            <span th:text="${user.name}"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Email:</span>
+            <span th:text="${user.email}"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Phone:</span>
+            <span th:text="${user.phone}"></span>
+        </div>
+    </div>
+
+    <!-- Addresses -->
+    <div class="card">
+        <h2>📍 Saved Addresses</h2>
+
+        <div th:if="${addresses.isEmpty()}">
+            <p style="color:#888;">No addresses saved yet. Add one below!</p>
+        </div>
+
+        <div th:each="addr : ${addresses}" class="address-card">
+            <div class="address-label" th:text="${addr.label}">Home</div>
+            <div th:text="${addr.street + ', ' + addr.city + ' - ' + addr.pincode}"></div>
+            <form th:action="@{/user/{uid}/address/{aid}/delete(uid=${user.userId}, aid=${addr.addressId})}"
+                  method="post" style="margin-top: 8px;">
+                <button type="submit" class="btn btn-danger">🗑 Remove</button>
+            </form>
+        </div>
+
+        <!-- Add Address Form -->
+        <h2 style="margin-top: 20px;">➕ Add New Address</h2>
+        <form th:action="@{/user/{uid}/address/add(uid=${user.userId})}" method="post">
+            <div class="form-group">
+                <label>Label (e.g. Home, Work)</label>
+                <input type="text" name="label" placeholder="Home" required />
+            </div>
+            <div class="form-group">
+                <label>Street</label>
+                <input type="text" name="street" placeholder="123 MG Road" required />
+            </div>
+            <div class="form-group">
+                <label>City</label>
+                <input type="text" name="city" placeholder="Bangalore" required />
+            </div>
+            <div class="form-group">
+                <label>Pincode</label>
+                <input type="text" name="pincode" placeholder="560001" required />
+            </div>
+            <button type="submit" class="btn">Save Address</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

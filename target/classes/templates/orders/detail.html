@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>KitchenKart - Order Detail</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f9f9f9; }
+        h1 { color: #e65c00; }
+        .card { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 14px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background-color: #fff3e0; color: #e65c00; }
+        .badge { padding: 5px 12px; border-radius: 12px; font-size: 0.85em; font-weight: bold; }
+        .badge-CREATED { background: #e3f2fd; color: #1565c0; }
+        .badge-PAID { background: #e8f5e9; color: #2e7d32; }
+        .badge-PREPARING { background: #fff8e1; color: #f57f17; }
+        .badge-OUT_FOR_DELIVERY { background: #f3e5f5; color: #6a1b9a; }
+        .badge-DELIVERED { background: #e8f5e9; color: #1b5e20; }
+        .badge-CANCELLED { background: #ffebee; color: #b71c1c; }
+        .badge-REFUNDED { background: #fce4ec; color: #880e4f; }
+        .btn { padding: 8px 18px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.95em; text-decoration: none; display: inline-block; }
+        .btn-danger { background: #e53935; color: white; }
+        .btn-primary { background: #e65c00; color: white; }
+        .btn-success { background: #2e7d32; color: white; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .alert-error { background: #ffebee; color: #c62828; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .info-item label { font-weight: bold; color: #555; font-size: 0.85em; }
+        .info-item p { margin: 2px 0 0 0; font-size: 1em; }
+        select { padding: 6px; border-radius: 4px; border: 1px solid #ccc; }
+        .status-success { color: #2e7d32; font-weight: bold; }
+        .status-failed { color: #c62828; font-weight: bold; }
+        .status-initiated { color: #ef6c00; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<h1>Order #<span th:text="${order.orderId}"></span></h1>
+
+<div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+
+<div class="card">
+    <h3>Order Summary</h3>
+    <div class="info-grid">
+        <div class="info-item">
+            <label>Placed On</label>
+            <p th:text="${#temporals.format(order.orderTime, 'dd MMM yyyy, hh:mm a')}"></p>
+        </div>
+        <div class="info-item">
+            <label>Status</label>
+            <p><span class="badge"
+                     th:classappend="'badge-' + ${order.status}"
+                     th:text="${order.status}">STATUS</span></p>
+        </div>
+        <div class="info-item">
+            <label>Customer ID</label>
+            <p th:text="${order.customerId}"></p>
+        </div>
+        <div class="info-item">
+            <label>Restaurant ID</label>
+            <p th:text="${order.restaurantId}"></p>
+        </div>
+        <div class="info-item" th:if="${order.cancelReason}">
+            <label>Cancel Reason</label>
+            <p th:text="${order.cancelReason}" style="color:#c62828;"></p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Items Ordered</h3>
+    <table>
+        <thead>
+        <tr>
+            <th>Item Name</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Line Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${order.orderItems}">
+            <td th:text="${item.menuItemName}">Item</td>
+            <td th:text="'₹' + ${item.unitPrice}">₹0</td>
+            <td th:text="${item.quantity}">1</td>
+            <td th:text="'₹' + ${item.lineTotal()}">₹0</td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr>
+            <td colspan="3" style="font-weight:bold; text-align:right;">Total</td>
+            <td style="font-weight:bold;" th:text="'₹' + ${order.totalAmount}">₹0</td>
+        </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Payment Details</h3>
+
+    <div th:if="${payment != null}">
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Payment ID</label>
+                <p th:text="${payment.paymentId}"></p>
+            </div>
+            <div class="info-item">
+                <label>Gateway</label>
+                <p th:text="${payment.gatewayName}"></p>
+            </div>
+            <div class="info-item">
+                <label>Method</label>
+                <p th:text="${payment.paymentMethod}"></p>
+            </div>
+            <div class="info-item">
+                <label>Payment Status</label>
+                <p th:text="${payment.paymentStatus}"
+                   th:classappend="${payment.paymentStatus.name() == 'SUCCESS'} ? 'status-success' :
+                                   (${payment.paymentStatus.name() == 'FAILED'} ? 'status-failed' : 'status-initiated')">
+                    STATUS
+                </p>
+            </div>
+        </div>
+
+        <h4 style="margin-top:20px;">Transaction History</h4>
+        <table>
+            <thead>
+            <tr>
+                <th>Transaction Ref</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Gateway Response</th>
+                <th>Time</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="txn : ${transactions}">
+                <td th:text="${txn.transactionRef}">TXN</td>
+                <td th:text="'₹' + ${txn.amount}">₹0</td>
+                <td th:text="${txn.status}">STATUS</td>
+                <td th:text="${txn.gatewayResponse}">Response</td>
+                <td th:text="${#temporals.format(txn.transactionTime, 'dd MMM yyyy, hh:mm a')}">time</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(transactions)}">
+                <td colspan="5">No transactions found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:unless="${payment != null}">
+        <p>No payment record yet.</p>
+
+        <a th:if="${order.status.name() == 'CREATED'}"
+           th:href="@{/orders/{id}/pay(id=${order.orderId})}"
+           class="btn btn-success">
+            Pay Now
+        </a>
+    </div>
+</div>
+
+<div class="card" th:if="${refund != null}">
+    <h3>Refund Details</h3>
+    <div class="info-grid">
+        <div class="info-item">
+            <label>Refund ID</label>
+            <p th:text="${refund.refundId}"></p>
+        </div>
+        <div class="info-item">
+            <label>Refund Ref</label>
+            <p th:text="${refund.refundRef}"></p>
+        </div>
+        <div class="info-item">
+            <label>Amount</label>
+            <p th:text="'₹' + ${refund.amount}"></p>
+        </div>
+        <div class="info-item">
+            <label>Refund Status</label>
+            <p th:text="${refund.refundStatus}"
+               th:classappend="${refund.refundStatus.name() == 'SUCCESS'} ? 'status-success' :
+                               (${refund.refundStatus.name() == 'FAILED'} ? 'status-failed' : 'status-initiated')">
+                STATUS
+            </p>
+        </div>
+        <div class="info-item">
+            <label>Reason</label>
+            <p th:text="${refund.reason}"></p>
+        </div>
+        <div class="info-item">
+            <label>Created At</label>
+            <p th:text="${#temporals.format(refund.createdAt, 'dd MMM yyyy, hh:mm a')}"></p>
+        </div>
+    </div>
+</div>
+
+<div class="card"
+     th:if="${order.status.name() == 'CREATED' or order.status.name() == 'PAID'}">
+    <h3>Cancel Order</h3>
+    <form th:action="@{/orders/{id}/cancel(id=${order.orderId})}" method="post">
+        <input type="text" name="reason" placeholder="Reason for cancellation (optional)"
+               style="width:60%; padding:8px; border:1px solid #ccc; border-radius:4px;"/>
+        &nbsp;
+        <button type="submit" class="btn btn-danger">Cancel Order</button>
+    </form>
+</div>
+
+<div class="card"
+     th:if="${order.status.name() != 'DELIVERED' and order.status.name() != 'REFUNDED' and order.status.name() != 'CANCELLED'}">
+    <h3>Update Status (Staff Only)</h3>
+    <form th:action="@{/orders/{id}/status(id=${order.orderId})}" method="post">
+        <select name="newStatus">
+            <option th:each="s : ${orderStatuses}"
+                    th:value="${s}"
+                    th:text="${s}"
+                    th:selected="${s == order.status}">
+                STATUS
+            </option>
+        </select>
+        &nbsp;
+        <button type="submit" class="btn btn-primary">Update Status</button>
+    </form>
+</div>
+
+<br/>
+<a th:href="@{/orders/{id}(id=${order.customerId})}" style="color:#e65c00;">← Back to Order History</a>
+
+</body>
+</html>

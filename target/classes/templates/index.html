@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KitchenKart - Home</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f8f9fa; }
+
+        .navbar {
+            background: #e65c00; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .navbar h2 { color: white; font-size: 1.5em; }
+        .navbar a { color: white; text-decoration: none; margin-left: 20px; font-weight: bold; }
+        .navbar a:hover { text-decoration: underline; }
+
+        .hero {
+            text-align: center; padding: 100px 20px;
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+        }
+        .hero h1 { font-size: 3em; color: #e65c00; margin-bottom: 15px; }
+        .hero p { font-size: 1.2em; color: #555; margin-bottom: 40px; }
+
+        .cards {
+            display: flex; justify-content: center;
+            gap: 30px; flex-wrap: wrap; padding: 60px 40px;
+        }
+        .card {
+            background: white; border-radius: 12px; padding: 40px 30px;
+            text-align: center; width: 280px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card .icon { font-size: 3em; margin-bottom: 15px; }
+        .card h3 { color: #333; margin-bottom: 10px; }
+        .card p { color: #777; font-size: 0.9em; margin-bottom: 20px; }
+        .btn {
+            display: inline-block; background: #e65c00; color: white;
+            padding: 12px 25px; border-radius: 6px; text-decoration: none;
+            font-weight: bold; transition: background 0.2s;
+        }
+        .btn:hover { background: #cc5200; }
+        .btn-grey { background: #6c757d; }
+        .btn-grey:hover { background: #5a6268; }
+
+        footer {
+            text-align: center; padding: 20px;
+            background: #333; color: #aaa; font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h2>🍕 KitchenKart</h2>
+    <div>
+        <a href="/menu">Menu</a>
+        <a href="/cart/1">My Cart</a>
+        <a href="/orders/1">My Orders</a>
+        <a href="/staff/dashboard">Staff Dashboard</a>
+    </div>
+</div>
+
+<div class="hero">
+    <h1>🍕 Welcome to KitchenKart</h1>
+    <p>Order delicious food from your favourite restaurant — fast, easy, and fresh.</p>
+    <a href="/menu" class="btn">Browse Menu →</a>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <div class="icon">🍽️</div>
+        <h3>Browse Menu</h3>
+        <p>Explore our wide range of dishes and add your favourites to the cart.</p>
+        <a href="/menu" class="btn">Go to Menu</a>
+    </div>
+
+    <div class="card">
+        <div class="icon">🛒</div>
+        <h3>My Cart</h3>
+        <p>Review your selected items, update quantities, and place your order.</p>
+        <a href="/cart/1" class="btn">View Cart</a>
+    </div>
+
+    <div class="card">
+        <div class="icon">📋</div>
+        <h3>Order History</h3>
+        <p>Track your current orders and view your past order details.</p>
+        <a href="/orders/1" class="btn">My Orders</a>
+    </div>
+
+    <div class="card">
+        <div class="icon">👨‍🍳</div>
+        <h3>Staff Dashboard</h3>
+        <p>Manage menu items, update order statuses, and monitor inventory.</p>
+        <a href="/staff/dashboard" class="btn btn-grey">Staff Login</a>
+    </div>
+</div>
+
+<footer>
+    <p>KitchenKart &copy; 2026 | OOAD Project — PES University</p>
+</footer>
+
+</body>
+</html>

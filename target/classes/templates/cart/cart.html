@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>KitchenKart - My Cart</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f9f9f9; }
+        h1 { color: #e65c00; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid #ddd; text-align: left; }
+        th { background-color: #e65c00; color: white; }
+        .total-row td { font-weight: bold; font-size: 1.1em; background: #fff3e0; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-danger { background: #e53935; color: white; }
+        .btn-primary { background: #e65c00; color: white; font-size: 1.1em; padding: 12px 30px; }
+        .btn-sm { padding: 4px 10px; font-size: 0.85em; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .alert-error   { background: #ffebee; color: #c62828; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .empty-cart { text-align: center; padding: 60px; color: #888; }
+        .qty-form { display: flex; align-items: center; gap: 6px; }
+        input[type=number] { width: 55px; padding: 4px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<h1>🛒 My Cart</h1>
+
+<!-- Flash messages -->
+<div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}"   class="alert-error"   th:text="${errorMessage}"></div>
+
+<!-- Empty cart message -->
+<div th:if="${cart == null or cart.cartItems.isEmpty()}" class="empty-cart">
+    <h2>Your cart is empty!</h2>
+    <p>Browse restaurants and add some food 🍕</p>
+</div>
+
+<!-- Cart items table -->
+<div th:if="${cart != null and !cart.cartItems.isEmpty()}">
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th>Remove</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${cart.cartItems}">
+                <td th:text="${item.menuItemName}">Item Name</td>
+                <td th:text="'₹' + ${item.unitPrice}">₹0.00</td>
+
+                <!-- Update quantity inline form -->
+                <td>
+                    <form th:action="@{/cart/item/{id}/update(id=${item.cartItemId})}"
+                          method="post" class="qty-form">
+                        <input type="number" name="quantity"
+                               th:value="${item.quantity}" min="0" max="20"/>
+                        <input type="hidden" name="customerId" th:value="${customerId}"/>
+                        <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                    </form>
+                </td>
+
+                <td th:text="'₹' + ${item.subTotal()}">₹0.00</td>
+
+                <!-- Remove item form -->
+                <td>
+                    <form th:action="@{/cart/item/{id}/remove(id=${item.cartItemId})}"
+                          method="post">
+                        <input type="hidden" name="customerId" th:value="${customerId}"/>
+                        <button type="submit" class="btn btn-sm btn-danger">✕ Remove</button>
+                    </form>
+                </td>
+            </tr>
+
+            <!-- Total row -->
+            <tr class="total-row">
+                <td colspan="3">Total</td>
+                <td th:text="'₹' + ${cartTotal}">₹0.00</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br/>
+
+    <!-- Checkout button — posts to OrderController.createOrder(), which handles
+         the cart → order conversion and then redirects to the payment page. -->
+    <form th:action="@{/orders/create}" method="post">
+        <input type="hidden" name="customerId" th:value="${customerId}"/>
+        <div style="display: flex; gap: 15px; margin-top: 20px;">
+    <a th:href="@{/menu}" style="background-color: #6c757d; color: white; padding: 10px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">
+        ⬅️ Continue Shopping
+        <p> </p>
+    </a>
+
+    </div>
+        <button type="submit" class="btn btn-primary">✅ Place Order</button>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>KitchenKart - Delivery Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f8f9fa; }
+        .navbar {
+            background: #e65c00; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .navbar h2 { color: white; }
+        .navbar a { color: white; text-decoration: none; margin-left: 20px; font-weight: bold; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        h2 { color: #e65c00; margin: 25px 0 10px; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .alert-error { background: #ffebee; color: #c62828; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; background: white;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+        th { background: #e65c00; color: white; padding: 12px 15px; text-align: left; }
+        td { padding: 12px 15px; border-bottom: 1px solid #eee; }
+        tr:hover { background: #fff3e0; }
+        .btn { padding: 7px 15px; border: none; border-radius: 4px;
+               cursor: pointer; font-weight: bold; color: white; }
+        .btn-green { background: #2e7d32; }
+        .btn-blue { background: #1565c0; }
+        .btn-orange { background: #e65c00; }
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.8em; font-weight: bold; }
+        .badge-ASSIGNED { background: #e3f2fd; color: #1565c0; }
+        .badge-PICKED_UP { background: #fff8e1; color: #f57f17; }
+        .badge-DELIVERED { background: #e8f5e9; color: #2e7d32; }
+        .assign-form { background: white; padding: 20px; border-radius: 8px;
+                       box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .assign-form input { padding: 8px; border: 1px solid #ccc;
+                             border-radius: 4px; margin-right: 10px; width: 200px; }
+        .empty { color: #888; padding: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h2>🚴 Delivery Dashboard</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/menu">Menu</a>
+        <a href="/staff/dashboard">Staff Dashboard</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+
+    <!-- Assign Delivery -->
+    <h2>📦 Assign Delivery to Order</h2>
+    <div class="assign-form">
+        <form th:action="@{/delivery/assign}" method="post">
+            <input type="number" name="orderId" placeholder="Enter Order ID" required />
+            <button type="submit" class="btn btn-orange">Assign Partner</button>
+        </form>
+    </div>
+
+    <!-- Assigned Deliveries -->
+    <h2>🟡 Assigned</h2>
+    <table th:if="${!assigned.isEmpty()}">
+        <thead>
+            <tr>
+                <th>Delivery ID</th>
+                <th>Order ID</th>
+                <th>Partner</th>
+                <th>Assigned At</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="d : ${assigned}">
+                <td th:text="'#' + ${d.deliveryId}"></td>
+                <td th:text="'#' + ${d.orderId}"></td>
+                <td th:text="${d.deliveryPartner.name}"></td>
+                <td th:text="${#temporals.format(d.assignedAt, 'dd MMM yyyy, hh:mm a')}"></td>
+                <td><span class="badge badge-ASSIGNED">ASSIGNED</span></td>
+                <td>
+                    <form th:action="@{/delivery/{id}/pickup(id=${d.deliveryId})}" method="post">
+                        <button type="submit" class="btn btn-blue">Mark Picked Up</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <p th:if="${assigned.isEmpty()}" class="empty">No assigned deliveries.</p>
+
+    <!-- Picked Up Deliveries -->
+    <h2>🔵 Picked Up</h2>
+    <table th:if="${!pickedUp.isEmpty()}">
+        <thead>
+            <tr>
+                <th>Delivery ID</th>
+                <th>Order ID</th>
+                <th>Partner</th>
+                <th>Picked Up At</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="d : ${pickedUp}">
+                <td th:text="'#' + ${d.deliveryId}"></td>
+                <td th:text="'#' + ${d.orderId}"></td>
+                <td th:text="${d.deliveryPartner.name}"></td>
+                <td th:text="${#temporals.format(d.pickedUpAt, 'dd MMM yyyy, hh:mm a')}"></td>
+                <td><span class="badge badge-PICKED_UP">PICKED UP</span></td>
+                <td>
+                    <form th:action="@{/delivery/{id}/delivered(id=${d.deliveryId})}" method="post">
+                        <button type="submit" class="btn btn-green">Mark Delivered</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <p th:if="${pickedUp.isEmpty()}" class="empty">No deliveries in transit.</p>
+
+    <!-- Delivered -->
+    <h2>✅ Delivered</h2>
+    <table th:if="${!delivered.isEmpty()}">
+        <thead>
+            <tr>
+                <th>Delivery ID</th>
+                <th>Order ID</th>
+                <th>Partner</th>
+                <th>Delivered At</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="d : ${delivered}">
+                <td th:text="'#' + ${d.deliveryId}"></td>
+                <td th:text="'#' + ${d.orderId}"></td>
+                <td th:text="${d.deliveryPartner.name}"></td>
+                <td th:text="${#temporals.format(d.deliveredAt, 'dd MMM yyyy, hh:mm a')}"></td>
+                <td><span class="badge badge-DELIVERED">DELIVERED</span></td>
+            </tr>
+        </tbody>
+    </table>
+    <p th:if="${delivered.isEmpty()}" class="empty">No completed deliveries yet.</p>
+
+    <!-- Partners -->
+    <h2>👥 Delivery Partners</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${partners}">
+                <td th:text="${p.partnerId}"></td>
+                <td th:text="${p.name}"></td>
+                <td th:text="${p.phone}"></td>
+                <td th:text="${p.available ? '✅ Available' : '🔴 On Delivery'}"></td>
+            </tr>
+            <tr th:if="${partners.isEmpty()}">
+                <td colspan="4" class="empty">No partners registered yet.</td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+</body>
+</html>

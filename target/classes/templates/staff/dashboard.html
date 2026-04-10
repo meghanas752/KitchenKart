@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Staff Dashboard - KitchenKart</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f8f9fa; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1, h2 { color: #e65c00; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #e65c00; color: white; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 100%; padding: 8px; box-sizing: border-box; }
+        .btn { background-color: #e65c00; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 4px; }
+        .btn:hover { background-color: #cc5200; }
+        .btn-toggle { background-color: #6c757d; font-size: 0.9em; padding: 5px 10px;}
+        .low-stock { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>👨‍🍳 Staff Dashboard: <span th:text="${restaurant.name}"></span></h1>
+    
+    <hr>
+
+    <h2>Add New Menu Item</h2>
+    <form th:action="@{/staff/menu/add}" method="post">
+        <div class="form-group">
+            <label>Dish Name:</label>
+            <input type="text" name="name" required placeholder="e.g., Mutton Biryani">
+        </div>
+        <div class="form-group">
+            <label>Description:</label>
+            <input type="text" name="description" required placeholder="Brief description of the dish">
+        </div>
+        <div style="display: flex; gap: 20px;">
+            <div class="form-group" style="flex: 1;">
+                <label>Price (₹):</label>
+                <input type="number" step="0.01" name="price" required>
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label>Category:</label>
+                <input type="text" name="category" required placeholder="e.g., Main Course">
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label>Initial Stock Qty:</label>
+                <input type="number" name="initialStock" required>
+            </div>
+        </div>
+        <button type="submit" class="btn">➕ Add to Menu</button>
+    </form>
+
+    <hr style="margin-top: 30px;">
+
+    <h2>Current Menu & Inventory</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Item Name</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Stock Qty</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${menuItems}">
+                <td th:text="${item.itemId}"></td>
+                <td th:text="${item.name}"></td>
+                <td th:text="'₹' + ${item.price}"></td>
+                <td th:text="${item.isAvailable ? 'Available' : 'Unavailable'}"></td>
+                
+                <td th:each="inv : ${inventoryItems}" 
+                    th:if="${inv.menuItem.itemId == item.itemId}"
+                    th:text="${inv.stockQty}"
+                    th:classappend="${inv.stockQty <= inv.reorderLevel} ? 'low-stock' : ''">
+                </td>
+
+                <td>
+                    <form th:action="@{/staff/menu/{id}/toggle(id=${item.itemId})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-toggle">Toggle Availability</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(menuItems)}">
+                <td colspan="6" style="text-align: center;">No items on the menu yet. Add one above!</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
