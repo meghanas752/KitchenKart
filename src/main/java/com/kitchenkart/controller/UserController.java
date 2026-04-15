@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import jakarta.servlet.http.HttpSession;
 
 import java.util.List;
 
@@ -98,4 +99,44 @@ public class UserController {
         }
         return "redirect:/user/" + userId + "/profile";
     }
+    /**
+ * Show login page
+ * URL: GET /user/login
+ */
+@GetMapping("/login")
+public String showLoginPage() {
+    return "user/login";
+}
+
+/**
+ * Process login
+ * URL: POST /user/login
+ */
+@PostMapping("/login")
+public String login(@RequestParam String email,
+                    HttpSession session,
+                    RedirectAttributes redirectAttributes) {
+    try {
+        User user = userService.login(email);
+        session.setAttribute("loggedInUserId", user.getUserId());
+        session.setAttribute("loggedInUserName", user.getName());
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Welcome back, " + user.getName() + "!");
+        return "redirect:/";
+    } catch (Exception e) {
+        redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        return "redirect:/user/login";
+    }
+}
+
+/**
+ * Logout - clears session and redirects to login page
+ * URL: GET /user/logout
+ */
+@GetMapping("/logout")
+public String logout(HttpSession session, RedirectAttributes redirectAttributes) {
+    session.invalidate();
+    redirectAttributes.addFlashAttribute("successMessage", "You have been logged out.");
+    return "redirect:/user/login";
+}
 }

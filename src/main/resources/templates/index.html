@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>KitchenKart - Home</title>
     <style>
@@ -56,9 +56,20 @@
     <h2>🍕 KitchenKart</h2>
     <div>
         <a href="/menu">Menu</a>
-        <a href="/cart/1">My Cart</a>
-        <a href="/orders/1">My Orders</a>
         <a href="/staff/dashboard">Staff Dashboard</a>
+        <!-- Shown when logged in -->
+        <th:block th:if="${session.loggedInUserId != null}">
+            <a th:href="@{/cart/{id}(id=${session.loggedInUserId})}">My Cart</a>
+            <a th:href="@{/orders/{id}(id=${session.loggedInUserId})}">My Orders</a>
+            <a th:href="@{/user/{id}/profile(id=${session.loggedInUserId})}"
+               th:text="'Hi, ' + ${session.loggedInUserName}"></a>
+            <a href="/user/logout">Logout</a>
+        </th:block>
+        <!-- Shown when logged out -->
+        <th:block th:if="${session.loggedInUserId == null}">
+            <a href="/user/login">Login</a>
+            <a href="/user/register">Register</a>
+        </th:block>
     </div>
 </div>
 

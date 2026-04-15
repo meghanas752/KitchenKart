@@ -68,4 +68,12 @@ public class UserService {
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
+    /**
+ * Logs in a user by checking email.
+ * Returns the user if found, throws exception if not.
+ */
+public User login(String email) {
+    return userRepository.findByEmail(email)
+            .orElseThrow(() -> new RuntimeException("No account found with email: " + email));
+}
 }

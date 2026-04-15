@@ -43,7 +43,8 @@
     <div>
         <a href="/">Home</a>
         <a href="/menu">Menu</a>
-        <a href="/orders/1">My Orders</a>
+        <a th:href="@{/orders/{uid}(uid=${user.userId})}">My Orders</a>
+        <a href="/user/logout">Logout</a>
     </div>
 </div>
 
